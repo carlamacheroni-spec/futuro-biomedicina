@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuro da Biomedicina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .title-highlight {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .camera-section {
+            margin-top: 30px;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            max-width: 600px;
+            border-radius: 15px;
+            background: #000;
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        #video.active {
+            display: block;
+            animation: slideDown 0.5s ease-in-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: scaleY(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scaleY(1);
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-camera:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-camera:active {
+            transform: translateY(0);
+        }
+
+        .btn-stop {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn-stop:active {
+            transform: translateY(0);
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .camera-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 25px;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1 class="title">
+                O futuro da <span class="title-highlight">biomedicina</span>
+                <br>
+                está diante de você.
+            </h1>
+
+            <div class="camera-section">
+                <video id="video" playsinline autoplay muted></video>
+
+                <div class="button-group">
+                    <button id="startBtn" class="btn-camera">
+                        📷 Abrir Câmera
+                    </button>
+                    <button id="stopBtn" class="btn-stop" style="display: none;">
+                        ⏹️ Fechar Câmera
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        let stream = null;
+
+        // Função para mostrar mensagens
+        function showMessage(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show ${type}`;
+            
+            // Auto-hide após 5 segundos se for info
+            if (type === 'info') {
+                setTimeout(() => {
+                    statusMessage.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        // Função para solicitar acesso à câmera
+        async function startCamera() {
+            try {
+                showMessage('🔄 Solicitando acesso à câmera...', 'info');
+                
+                // Solicita acesso à câmera frontal
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user', // Câmera frontal (selfie)
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                // Atribui o stream ao elemento de vídeo
+                video.srcObject = stream;
+                video.classList.add('active');
+
+                // Atualiza botões
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-block';
+
+                showMessage('✅ Câmera iniciada com sucesso!', 'success');
+
+            } catch (error) {
+                console.error('Erro ao acessar câmera:', error);
+                
+                let errorMsg = 'Erro ao acessar a câmera. ';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMsg += 'Permissão negada. Por favor, permita o acesso à câmera.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg += 'Nenhuma câmera foi encontrada no dispositivo.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMsg += 'A câmera está sendo usada por outro aplicativo.';
+                } else {
+                    errorMsg += error.message;
+                }
+                
+                showMessage(errorMsg, 'error');
+            }
+        }
+
+        // Função para parar a câmera
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+
+            video.srcObject = null;
+            video.classList.remove('active');
+
+            startBtn.style.display = 'inline-block';
+            stopBtn.style.display = 'none';
+
+            showMessage('Câmera fechada.', 'info');
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startCamera);
+        stopBtn.addEventListener('click', stopCamera);
+
+        // Pedir acesso à câmera automaticamente ao carregar a página
+        window.addEventListener('load', () => {
+            // Aguarda um pouco para a página carregar completamente
+            setTimeout(startCamera, 500);
+        });
+
+        // Limpar recursos ao sair da página
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stopCamera();
+            }
+        });
+    </script>
+</body>
+</html>
